@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Test Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #00A651 0%, #005EB8 100%);
+            color: white;
+        }
+        .chat-box {
+            background: white;
+            color: black;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 600px;
+        }
+        input {
+            width: 70%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        button {
+            padding: 10px 20px;
+            background: #00A651;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        #messages {
+            min-height: 200px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-box">
+        <h1>Test Chatbot</h1>
+        <div id="messages"></div>
+        <input type="text" id="input" placeholder="Type a message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+        function sendMessage() {
+            const input = document.getElementById('input');
+            const messages = document.getElementById('messages');
+            const message = input.value;
+            
+            if (!message) return;
+            
+            // 添加用户消息
+            messages.innerHTML += '<p><strong>You:</strong> ' + message + '</p>';
+            
+            // 调用你的Azure API
+            fetch('https://chatbot-sap-hvg0csbjc7dncje3.eastus-01.azurewebsites.net/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    question2: message,
+                    chat_history: []
+                })
+            })
+            .then(response => response.text())
+            .then(data => {
+                messages.innerHTML += '<p><strong>Bot:</strong> ' + data + '</p>';
+                messages.scrollTop = messages.scrollHeight;
+            })
+            .catch(error => {
+                messages.innerHTML += '<p style="color:red;"><strong>Error:</strong> ' + error.message + '</p>';
+            });
+            
+            input.value = '';
+        }
+        
+        document.getElementById('input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
